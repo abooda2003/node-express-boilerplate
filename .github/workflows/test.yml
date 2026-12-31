@@ -77,10 +77,9 @@ jobs:
            output: trivy-results.sarif
            ignore-unfixed: true
            severity: 'CRITICAL,HIGH'
-       - name: uploading the sarif file to the artifacts 
-         uses: actions/upload-artifact@v7
+       - name: Upload SARIF file
+         uses: github/codeql-action/upload-sarif@v4
          with:
-           name: sarif  resuts file
-           path: trivy-results.sarif
-           retention-days: 3
+          # Path to SARIF file relative to the root of the repository
+           sarif_file: trivy-results.sarif
     
