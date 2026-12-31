@@ -1,0 +1,60 @@
+name: "test node pipeline "
+on: 
+    push: 
+        branches: ['feat/**']
+    pull_request: 
+        branches: [main]
+jobs:  
+  build_the_image: 
+    name: building the image
+    runs-on: ubuntu-latest
+    steps:
+       - name: Checkout
+         uses: actions/checkout@v7
+       - name: nodejs setup
+         uses: actions/setup-node@v7
+         with:
+          node-version: 22
+          cache: yarn
+       - name: Install dependencies
+         run: yarn install --frozen-lockfile
+       - name: linting 
+         run: yarn lint
+       - name: db container for testing
+         run: | 
+            docker run --name mongodb -d \
+             -p 27017:27017 \
+            -v mongodb-data:/data/db \
+            mongodb/mongodb-community-server:9.0-ubi9-slim 
+            until docker exec mongodb mongosh --quiet \
+             --eval "db.adminCommand('ping').ok" >/dev/null 2>&1; do 
+             echo " the db is starting  "
+             sleep 1
+             done
+            echo "now.. the database is up and running now you can test "
+
+       - name: testing the code 
+         run: yarn coverage
+         env: 
+           MONGODB_URL: mongodb://localhost:27017/node-boilerplate
+           NODE_ENV: test
+           JWT_SECRET: jwt-which-cause errors
+       - name: uploading the coverage report to the artifacts 
+         uses: actions/upload-artifact@v7
+         with:
+           name: test-coverage
+           path: coverage/
+           retention-days: 3
+       - name: Sast  sonarqube for code quality check
+         uses: SonarSource/sonarqube-scan-action@v9.0.0
+         env:
+           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+         with:
+          args: >
+            -Dsonar.organization=abooda2003
+            -Dsonar.projectKey=abooda2003_node-express-boilerplate
+            -Dsonar.sources=src
+            -Dsonar.tests=tests/
+            -Dsonar.test.inclusions=**/*.test.js
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
