@@ -61,4 +61,6 @@ jobs:
          run: yarn  audit --audit-level=high
          continue-on-error: true
        - name: build the image 
-         run:  docker build -t node-image:sha-${{env.GITHUB_SHA}} . 
+         run: |
+             docker build -t node-image:sha-${{env.GITHUB_SHA}} . 
+             docker images
