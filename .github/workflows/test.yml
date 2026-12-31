@@ -62,5 +62,8 @@ jobs:
          continue-on-error: true
        - name: build the image 
          run: |
-             docker build -t "node-image:sha-${{ github.sha }}" . 
+             image="node-image:sha-${{ github.sha }}" 
+             docker build -t "$image" . 
              docker images
+             echo  "Image=$image" >> $GITHUB_OUTPUT
+             cat $GITHUB_OUTPUT
