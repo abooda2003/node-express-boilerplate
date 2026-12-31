@@ -8,7 +8,7 @@ COPY package.json yarn.lock ./
 
 USER node
 
-RUN yarn install --frozen-lockfile 
+RUN yarn install --frozen-lockfile --production
 
 COPY --chown=node:node . .
 
