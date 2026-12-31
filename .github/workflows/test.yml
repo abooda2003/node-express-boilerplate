@@ -59,3 +59,5 @@ jobs:
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
        - name: checking the dependencies 
          run: yarn  audit --audit-level=high
+       - name: build the image 
+         run:  docker build -t node-image:sha-${{env.GITHUB_SHA}} . 
