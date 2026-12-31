@@ -57,3 +57,5 @@ jobs:
             -Dsonar.tests=tests/
             -Dsonar.test.inclusions=**/*.test.js
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+       - name: checking the dependencies 
+         run: yarn npm audit --audit-level=high
