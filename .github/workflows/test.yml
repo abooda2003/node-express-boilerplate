@@ -61,9 +61,26 @@ jobs:
          run: yarn  audit --audit-level=high
          continue-on-error: true
        - name: build the image 
+         id: build
          run: |
              image="node-image:sha-${{ github.sha }}" 
              docker build -t "$image" . 
              docker images
              echo  "Image=$image" >> $GITHUB_OUTPUT
              cat $GITHUB_OUTPUT
+       - name: trivy
+         uses: aquasecurity/trivy-action@v0.36.0
+         with:
+           image-ref: ${{steps.build.outputs.Image}}
+           format: sarif
+           exit-code: '0'
+           output: trivy-results.sarif
+           ignore-unfixed: true
+           severity: 'CRITICAL,HIGH'
+       - name: uploading the sarif file to the artifacts 
+         uses: actions/upload-artifact@v7
+         with:
+           name: sarif  resuts file
+           path: trivy-results.sarif
+           retention-days: 3
+    
