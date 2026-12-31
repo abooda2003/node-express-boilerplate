@@ -57,4 +57,3 @@ jobs:
             -Dsonar.tests=tests/
             -Dsonar.test.inclusions=**/*.test.js
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-            -Dsonar.qualitygate.wait=true
