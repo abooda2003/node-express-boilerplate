@@ -1,4 +1,8 @@
 name: "test node pipeline "
+permissions:
+  contents: read
+  actions: read          # needed for private repositories
+  security-events: write # required to upload SARIF results
 on: 
     push: 
         branches: ['feat/**']
